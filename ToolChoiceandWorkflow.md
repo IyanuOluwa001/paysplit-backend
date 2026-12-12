@@ -135,6 +135,74 @@ income `ALLOCATION_BLOCKED` and leaves all 300,000 spendable. The user lowers a 
 A repeated salary reference returns `duplicate: true` and posts no second journal. Idempotency keys,
 unique source keys and unique provider references block double work at every layer.
 
-To try it yourself, use Swagger UI on the live URL, the curl commands in
-[docs/api-examples.md](docs/api-examples.md), or the Postman collection in
-`postman/paysplit-collection.json`.
+## OpenAPI specification, and how to try the API
+
+The app writes its own OpenAPI description from the code. The springdoc library reads the
+controllers, the annotations and the request objects, and serves one JSON file that lists every
+path, method, input, response and security rule. The file is always the same as the running code.
+The project does not keep a hand-written spec that can fall out of date.
+
+### The specification
+
+| Item | Where |
+| --- | --- |
+| Live OpenAPI 3.1 file | https://paysplit-backend-63v7.onrender.com/v3/api-docs |
+| Local file (app on port 8080) | http://localhost:8080/v3/api-docs |
+| Saved copy in the repo | [docs/openapi.json](docs/openapi.json) — 44 paths, taken from a local run |
+| What it describes | `/api/v1` resources, the JWT bearer rule, Problem Details errors, and the `Idempotency-Key` header where the app needs it |
+
+The saved copy has `servers: http://localhost:18080`. If you need the live copy, download it again:
+
+```bash
+curl -s https://paysplit-backend-63v7.onrender.com/v3/api-docs -o openapi.json
+```
+
+You can load the file into any OpenAPI tool: Swagger Editor, Postman, Insomnia, or a client
+generator.
+
+### Way 1: Swagger UI (no install)
+
+Open https://paysplit-backend-63v7.onrender.com/swagger-ui.html. This page is built from the same
+specification and can send requests.
+
+1. Call `POST /api/v1/auth/login` with the admin email and password. Copy `accessToken`.
+2. Click **Authorize** and paste the token. Swagger adds `Authorization: Bearer <token>` to later calls.
+3. Run the other endpoints in the order of the flows above.
+
+On a local run the same page is at http://localhost:8080/swagger-ui.html.
+
+### Way 2: Postman collection
+
+1. Open Postman, choose **Import**, and select `postman/paysplit-collection.json`.
+2. The collection variable `baseUrl` already points at the live service. Change it to
+   `http://localhost:8080/api/v1` to use your own instance.
+3. Set `adminEmail` and `adminPassword` to the values in your `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
+4. Run the folders in order: **1 Auth** → **2 Destinations** → **3 Salary and split** →
+   **4 Payments** → **5 Ledger and audit** → **6 Over-allocation** → **7 Admin**.
+
+The requests save what they need. Login stores `token` and `adminToken`, register stores `userId`,
+and each create call stores the new id. The collections also check the reply: `201` on a create,
+`410000.00` allocated on the salary run, `duplicate: true` on the repeat.
+
+### Way 3: curl
+
+[docs/api-examples.md](docs/api-examples.md) holds 36 curl commands with the expected replies. Start
+with this block:
+
+```bash
+BASE=http://localhost:8080/api/v1   # or https://paysplit-backend-63v7.onrender.com/api/v1
+
+curl -s -X POST $BASE/auth/login -H 'Content-Type: application/json' \
+  -d '{"email":"admin@example.com","password":"<ADMIN_PASSWORD>"}'
+```
+
+Copy `accessToken` from the reply and send it as `-H "Authorization: Bearer $TOKEN"`. Money is a
+string in every request and reply. Errors come back as Problem Details with `status`, `code`,
+`detail` and `correlationId`.
+
+### What to expect
+
+- The free instance may be asleep. Open the health URL first and wait. It can take a minute or more.
+- A wrong password returns `401` with `code: INVALID_CREDENTIALS`.
+- A salary reference that you already used returns `200` with `duplicate: true` and no new ledger
+  journal.
