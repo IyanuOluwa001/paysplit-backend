@@ -1,0 +1,21 @@
+paysplit:
+  security:
+    jwt-secret: test-only-jwt-secret-that-is-long-enough-1234567890
+    account-encryption-key: AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA=
+    auth-rate-limit-per-minute: 1000
+  bootstrap:
+    admin-email: admin@paysplit.test
+    admin-password: Admin-Password-123
+  sandbox:
+    enabled: true
+  webhook:
+    secret: test-webhook-secret
+  worker:
+    enabled: false        # tests drive the worker explicitly
+    max-attempts: 3
+    backoff: 30s,2m,10m
+  reconciliation:
+    enabled: false
+logging:
+  level:
+    com.paysplit: INFO
