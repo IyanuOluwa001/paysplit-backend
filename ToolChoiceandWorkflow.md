@@ -22,7 +22,7 @@ Problem Details response.
 The free instance sleeps after 15 idle minutes. The first request after sleep can take a minute or
 more. Open the health URL once before a demo to wake it.
 
-### Screenshots
+### Screenshots (Short Demo Snapshots of Actual Live Test)
 
 | Screenshot | What it shows |
 | --- | --- |
