@@ -22,6 +22,17 @@ Problem Details response.
 The free instance sleeps after 15 idle minutes. The first request after sleep can take a minute or
 more. Open the health URL once before a demo to wake it.
 
+### Screenshots
+
+| Screenshot | What it shows |
+| --- | --- |
+| ![Neon dashboard](images/1.%20Neon%20Dashboard.png) | The Neon project `paysplit-backend`, branch `production`, region Frankfurt, free plan. |
+| ![Render setup](images/2.%20Render%20Setup.png) | The Render "New service" screen, where the repo is connected as a web service. |
+| ![Render deploy](images/3.%20Render%20Live%20Deploy.png) | A deploy that ended `Deploy succeeded` and reports the service as live. |
+| ![Postman collection](images/4.%20Postman%20Test%20and%20Check.png) | The PaySplit Postman collection, with folders for auth, destinations, salary, payments, ledger, over-allocation and admin. |
+| ![Live URL](images/5.%20Render%20Live%20URL.png) | The live service answering with a `401` Problem Details response and a correlation id. |
+| ![Swagger UI live](images/6.%20Render%20Swagger%20Live%20URL.png) | Swagger UI on the live URL, showing the webhook, sandbox, portfolio and payment endpoints. |
+
 ## Tools and why
 
 Only tools that the project uses are listed.
