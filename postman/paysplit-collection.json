@@ -18,7 +18,7 @@
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:8080/api/v1"
+      "value": "https://paysplit-backend-63v7.onrender.com/api/v1"
     },
     {
       "key": "adminEmail",

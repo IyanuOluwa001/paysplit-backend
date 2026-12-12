@@ -21,7 +21,7 @@ Everything is **simulated**. No real money, no real bank, no real provider.
 ## 2. Assignment deliverables (all are required)
 
 - [ ] Public GitHub repository with a clear README: setup, how to run, overview of approach. Also supplied as a ZIP.
-- [ ] Working deployment: a live API URL on a free host.
+- [x] Working deployment: a live API URL on a free host.
 - [ ] OpenAPI specification, plus a Postman collection or curl examples.
 - [ ] A full description / demo of the key flows working end to end (3 to 5 minute walkthrough).
 - [ ] Tool-choice write-up: tools, sandboxes, platforms, languages, frameworks used, and why. Only list tools actually used.
@@ -68,9 +68,10 @@ Everything is **simulated**. No real money, no real bank, no real provider.
 | `./mvnw verify` locally | Green: 18 unit tests + 45 integration tests against PostgreSQL (Testcontainers) |
 | Smoke run of the packaged jar against PostgreSQL | Health UP, 600,000 split gave 410,000 allocated / 190,000 spendable, the scheduled worker settled all payments |
 | Docs, Postman collection, `docs/openapi.json`, CI workflow, Dependabot, Maven wrapper | Written |
-| Not done | Push to GitHub and first CI run, Render + Neon deployment, live-URL testing, demo recording, ZIP, optional pay-cycle scheduler (needs owner decision) |
-| Commits | Nothing committed or pushed yet |
-| GitHub repository | Was **empty** when checked on 11 December. Code must be pushed first (step 6.1) |
+| Live deployment | https://paysplit-backend-63v7.onrender.com on Render + Neon (Frankfurt). Checked: health UP, Swagger UI and OpenAPI load, protected endpoints return 401 without a token |
+| Not done | Register, login and full split on the live URL, Postman run against the live URL, demo recording, ZIP, optional pay-cycle scheduler (needs owner decision) |
+| Commits | Pushed to `main`; CI passed (18 unit + 45 integration tests) |
+| GitHub repository | Public: https://github.com/IyanuOluwa001/paysplit-backend |
 
 ---
 
@@ -113,11 +114,11 @@ Needs JDK 21, Maven 3.9+, Docker.
 
 ### 6.4 Phase 1 exit checklist
 
-- [ ] Repo is public and contains the code
-- [ ] CI is green on `main`
+- [x] Repo is public and contains the code
+- [x] CI is green on `main`
 - [x] Health endpoint returns UP locally
 - [x] `/api/v1/anything` is refused without a token (deny by default works). It returns 401, the correct code for a missing token; 403 is for an authenticated caller without the right role
-- [ ] First deployment spike (section 15, steps 1 to 6) shows the health URL live on Render
+- [x] First deployment spike (section 15, steps 1 to 6) shows the health URL live on Render
 
 ---
 
@@ -262,7 +263,7 @@ Acceptance: the end-to-end test from section 9 passes.
 - [x] Full financial scenario list passes (section 10)
 - [x] Security tests pass (section 11)
 - [x] Concurrency tests pass
-- [ ] `mvn verify` is green locally and in CI (green locally on 12 December: 18 unit + 45 integration tests; CI not run yet because nothing is pushed)
+- [x] `mvn verify` is green locally and in CI (18 unit + 45 integration tests)
 - [ ] No known critical defect remains
 
 ---
@@ -375,7 +376,7 @@ Verify Render and Neon limits again at deployment time; free tiers change.
 
 ## 16. Final delivery checklist
 
-- [ ] Repo public, `main` green in CI
+- [x] Repo public, `main` green in CI
 - [ ] README complete and accurate (status table updated, no false claims)
 - [ ] ZIP of the final repository (without `target/` or `.env`)
 - [ ] Live URL works: health, Swagger UI, register, login, a full split

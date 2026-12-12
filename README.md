@@ -1,13 +1,17 @@
 # PaySplit Backend
 
-PaySplit routes a user's incoming salary into several **destinations** (savings pots, family members,
-investments) according to rules the user sets, every pay cycle, and keeps a double-entry record of every
-movement.
+PaySplit routes a user's incoming salary into several **destinations** (e.g. Savings, Family members Allowances, Investments, Emergency Funds, etc) according to rules the user sets, on every pay cycle, and keeps a double-entry record of every movement.
 
-Example: salary 600,000 with 200,000 to a savings pot, 100,000 to mother, 50,000 to brother and 10% to
-investments. 410,000 is allocated and 190,000 stays **spendable**.
+Routing Example:
+• Salary 600,000
+- 200,000 to Savings Portfolio,
+- 100,000 to Moms Allowance
+- 50,000 to Brothers Allowance and
+- 10% to Investments Portfolio. 
+Total Allocated: 410,000 and
+Total Unallocated: 190,000
 
-> **Educational sandbox.** Everything is simulated: no real money, bank, payment provider or KYC.
+> Everything is simulated: no real money, bank, payment provider or KYC.
 > See [Limitations](#limitations).
 
 ## Status
@@ -17,8 +21,8 @@ investments. 410,000 is allocated and 190,000 stays **spendable**.
 | Split engine, auth, users, destinations, portfolios, ledger, income, executions, background jobs, payments, simulator, webhooks, reconciliation | Done, covered by tests |
 | Unit tests (`mvn test`) | 18 passing |
 | Integration tests against PostgreSQL (`mvn verify`) | 45 passing |
-| CI (GitHub Actions) | Workflow in `.github/workflows/ci.yml` |
-| Deployment (Render + Neon) | Not done yet. Live URL: _to be added_ |
+| CI (GitHub Actions) | Passing on `main`: unit and integration tests (`.github/workflows/ci.yml`) |
+| Deployment (Render + Neon, Frankfurt) | Live: https://paysplit-backend-63v7.onrender.com ([Swagger UI](https://paysplit-backend-63v7.onrender.com/swagger-ui/index.html), [health](https://paysplit-backend-63v7.onrender.com/actuator/health)). The free instance sleeps when idle, so the first request can take a minute or more |
 
 ## Features
 
