@@ -72,21 +72,68 @@ salary (sandbox) ──> income ──> split engine ──> execution + allocat
                   simulated provider
 ```
 
-## Run locally
+## Approach
 
-Requirements: JDK 21 and Docker. Maven is not needed because the wrapper (`mvnw`) downloads it.
+1. **Decide the money rules first.** Rounding, over-allocation, reserved funds and immutability were
+   fixed before code, because they are hard to change later.
+2. **One database transaction per business event.** A salary arrival inserts the income, posts the
+   ledger journal, runs the split and queues the payment jobs in one commit. All of it happens, or
+   none of it does.
+3. **Keep the payment provider outside the database.** Provider calls run outside transactions, each
+   call carries an idempotency key, and an unknown result is queried, never resent.
+4. **Snapshot the rules.** Every execution stores a copy of the rules it used, so editing a
+   destination later never rewrites history.
+5. **Test against real PostgreSQL.** Integration tests use Testcontainers, because constraints,
+   triggers and `FOR UPDATE SKIP LOCKED` only exist in PostgreSQL.
+6. **Build in small phases.** Each part was written, tested and committed in order: auth,
+   destinations, ledger, income, executions, payments, jobs, then hardening.
+7. **Deploy early.** The Docker image runs the same locally and on Render, so a thin deployment went
+   live early and was redeployed after each phase.
 
-```bash
-cp .env.example .env          # set DB_PASSWORD, JWT_SECRET, ACCOUNT_ENCRYPTION_KEY, WEBHOOK_SECRET, ADMIN_*
-docker compose up --build
-curl http://localhost:8080/actuator/health
-```
+## Setup and run
+
+Requirements: JDK 21 and Docker. Maven is not needed: the wrapper (`mvnw`) downloads it.
+
+1. Clone the repo and enter the folder:
+   ```bash
+   git clone https://github.com/IyanuOluwa001/paysplit-backend.git
+   cd paysplit-backend
+   ```
+2. Create the environment file:
+   ```bash
+   cp .env.example .env
+   ```
+3. Fill these values in `.env`:
+
+   | Variable | What it is |
+   | --- | --- |
+   | `DB_PASSWORD` | Password for the local PostgreSQL user |
+   | `JWT_SECRET` | HS256 signing secret, at least 32 bytes |
+   | `ACCOUNT_ENCRYPTION_KEY` | Base64 of exactly 32 random bytes (AES-256-GCM key) |
+   | `WEBHOOK_SECRET` | HMAC-SHA256 secret for provider webhooks |
+   | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | First admin account, created once on startup |
+   | `SANDBOX_ENABLED=true` | Turns on the simulated salary and simulator endpoints |
+
+   Generate the secrets:
+   ```bash
+   openssl rand -base64 48   # JWT_SECRET
+   openssl rand -base64 32   # ACCOUNT_ENCRYPTION_KEY
+   openssl rand -hex 32      # WEBHOOK_SECRET
+   ```
+4. Start the app and the database:
+   ```bash
+   docker compose up --build
+   ```
+5. Check that it is up:
+   ```bash
+   curl http://localhost:8080/actuator/health   # {"groups":["liveness","readiness"],"status":"UP"}
+   ```
 
 - Swagger UI: http://localhost:8080/swagger-ui.html
 - OpenAPI JSON: http://localhost:8080/v3/api-docs
 
-Generate secrets with `openssl rand -base64 48` (JWT), `openssl rand -base64 32` (encryption key) and
-`openssl rand -hex 32` (webhook).
+Flyway applies the migrations at startup. To run without Docker, point `DB_URL`, `DB_USERNAME` and
+`DB_PASSWORD` at any PostgreSQL 16+ database and run `./mvnw spring-boot:run` (`mvnw.cmd` on Windows).
 
 ## Test
 
@@ -117,7 +164,7 @@ reversal. Anything else succeeds.
 ## Deploy
 
 Render (Docker web service, free tier) with a Neon PostgreSQL database. Step by step:
-[fromHere.md section 15](fromHere.md). Environment variables: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`,
+[fromHere.md](fromHere.md). Environment variables: `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`,
 `JWT_SECRET`, `ACCOUNT_ENCRYPTION_KEY`, `WEBHOOK_SECRET`, `SANDBOX_ENABLED`, `ADMIN_EMAIL`,
 `ADMIN_PASSWORD`, `CORS_ALLOWED_ORIGINS`. Health check path: `/actuator/health`.
 
@@ -125,6 +172,7 @@ Render (Docker web service, free tier) with a Neon PostgreSQL database. Step by 
 
 | Topic | File |
 | --- | --- |
+| Tools and the delivery workflow | [ToolChoiceandWorkflow.md](ToolChoiceandWorkflow.md) |
 | Modules and key decisions | [docs/architecture.md](docs/architecture.md) |
 | Tables, relationships, constraints | [docs/database-design.md](docs/database-design.md) |
 | Ledger accounts and journals | [docs/ledger-accounting.md](docs/ledger-accounting.md) |
